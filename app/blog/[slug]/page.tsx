@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { formatDate, getPost, getPosts } from '@/lib/blog';
+import { PostBody } from './PostBody';
 
 interface Props {
     params: Promise<{ slug: string }>;
@@ -86,10 +87,7 @@ export default async function BlogPost({ params }: Props) {
                     </div>
                 )}
             </header>
-            <div
-                className="prose-body mt-10"
-                dangerouslySetInnerHTML={{ __html: post.html }}
-            />
+            <PostBody html={post.html} />
             {post.series === 'GSoC 2026' && (
                 <p className="mt-12 border-t border-border/60 pt-6 text-sm text-muted-foreground">
                     Part of my{' '}
