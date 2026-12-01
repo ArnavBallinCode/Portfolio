@@ -70,7 +70,7 @@ Also note: some projects (this one included) suppress Django's "models have chan
 
 ## Setup: Shortcuts for the Commands Below
 
-Choose the setup you use. Copy only its block, then run the matching commands in that environment. The rest of the post shows local and Docker commands in separate blocks too.
+Choose the setup you use. Local commands assume you're in `app/`; Docker commands assume you're in the directory containing `docker-compose.yml`. Each environment has its own copyable block throughout the post.
 
 ### Local
 
@@ -194,12 +194,16 @@ If your migration is **already applied** locally, deleting the file leaves a pha
 
 **If you can't regenerate, create a merge migration:**
 
+**Local**
+
 ```bash
-# Local
 python manage.py makemigrations --merge base
 python manage.py migrate
+```
 
-# Docker
+**Docker**
+
+```bash
 docker compose exec web python manage.py makemigrations --merge base
 docker compose exec web python manage.py migrate
 ```
@@ -231,46 +235,62 @@ Symptoms:
 
 Find the last migration that exists on the branch you're on now:
 
-```bash
-# Local
-python manage.py showmigrations base | grep '\[X\]' | tail -5
+**Local**
 
-# Docker
+```bash
+python manage.py showmigrations base | grep '\[X\]' | tail -5
+```
+
+**Docker**
+
+```bash
 docker compose exec web python manage.py showmigrations base | grep '\[X\]' | tail -5
 ```
 
 Unapply the phantom (and everything after it), then re-apply what really exists:
 
+**Local**
+
 ```bash
-# Local
 python manage.py migrate base 0101_y
 python manage.py migrate
+```
 
-# Docker
+**Docker**
+
+```bash
 docker compose exec web python manage.py migrate base 0101_y
 docker compose exec web python manage.py migrate
 ```
 
 **If reverse SQL fails** (dropped column, data-dependent migration), fix only the bookkeeping, then migrate forward:
 
+**Local**
+
 ```bash
-# Local
 python manage.py migrate base --fake 0101_y
 python manage.py migrate
+```
 
-# Docker
+**Docker**
+
+```bash
 docker compose exec web python manage.py migrate base --fake 0101_y
 docker compose exec web python manage.py migrate
 ```
 
 **If the app is badly tangled**, unapply the whole app. This drops that app's tables, which is fine on a dev database:
 
+**Local**
+
 ```bash
-# Local
 python manage.py migrate base zero
 python manage.py migrate base
+```
 
-# Docker
+**Docker**
+
+```bash
 docker compose exec web python manage.py migrate base zero
 docker compose exec web python manage.py migrate base
 ```
@@ -298,12 +318,16 @@ git diff dev -- app/eventyay/base/migrations | head -40
 
 Fix by unapplying back to the migration *before* the changed one, then re-applying:
 
+**Local**
+
 ```bash
-# Local
 python manage.py migrate base <migration_before_it>
 python manage.py migrate
+```
 
-# Docker
+**Docker**
+
+```bash
 docker compose exec web python manage.py migrate base <migration_before_it>
 docker compose exec web python manage.py migrate
 ```
@@ -322,11 +346,15 @@ For a pure rename, `--fake` the new name at the old position is enough. Locally,
 
 You see a model change with no migration file. Nothing else will catch this for you:
 
-```bash
-# Local
-python manage.py makemigrations --check --dry-run
+**Local**
 
-# Docker
+```bash
+python manage.py makemigrations --check --dry-run
+```
+
+**Docker**
+
+```bash
 docker compose exec web python manage.py makemigrations --check --dry-run
 ```
 
@@ -363,12 +391,16 @@ Fix: keep the correct file, delete the duplicate, and repoint `dependencies` in 
 
 Plugins ship their own migration apps. Same commands, different label:
 
+**Local**
+
 ```bash
-# Local
 python manage.py showmigrations eventyay_stripe
 python manage.py migrate eventyay_stripe
+```
 
-# Docker
+**Docker**
+
+```bash
 docker compose exec web python manage.py showmigrations eventyay_stripe
 docker compose exec web python manage.py migrate eventyay_stripe
 ```
@@ -403,13 +435,17 @@ docker compose logs -f web | grep -i migrat
 
 Run this **before** you `git checkout` to another PR, not after:
 
+**Local**
+
 ```bash
-# Local
 cd app
 python manage.py makemigrations --check --dry-run || echo "MISSING MIGRATION"
 python manage.py migrate --check || echo "UNAPPLIED MIGRATION"
+```
 
-# Docker
+**Docker**
+
+```bash
 docker compose exec web python manage.py makemigrations --check --dry-run || echo "MISSING MIGRATION"
 docker compose exec web python manage.py migrate --check || echo "UNAPPLIED MIGRATION"
 ```
