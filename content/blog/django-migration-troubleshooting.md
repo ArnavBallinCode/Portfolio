@@ -70,17 +70,27 @@ Also note: some projects (this one included) suppress Django's "models have chan
 
 ## Setup: Shortcuts for the Commands Below
 
-All commands run from `app/` locally. For Docker, prefix with `docker compose exec web`. To save typing:
+Choose the setup you use. Copy only its block, then run the matching commands in that environment. The rest of the post shows local and Docker commands in separate blocks too.
+
+### Local
+
+Run this from the `app/` directory:
 
 ```bash
-# Local
 alias dj="python manage.py"
+```
 
-# Docker
+Then `dj showmigrations base` runs the local Django command.
+
+### Docker
+
+Run this from the directory containing `docker-compose.yml`:
+
+```bash
 alias dj="docker compose exec web python manage.py"
 ```
 
-Now `dj showmigrations base` works either way. The rest of the post writes both forms in full so you can copy without the alias.
+Then `dj showmigrations base` runs the command inside the `web` container.
 
 <a id="triage"></a>
 
