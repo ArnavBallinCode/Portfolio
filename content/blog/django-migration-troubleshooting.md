@@ -1,10 +1,10 @@
 ---
-title: "Django Migrations Gone Wrong: What CI Catches, What It Doesn't, and Copy-Paste Fixes (Docker + Local)"
+title: "Django Migrations Gone Wrong: Copy-Paste Fixes for Every Scenario (Docker + Local)"
 date: 2026-12-01
 series: "Engineering Notes"
 phase: "Developer experience"
 goal: "Give contributors a copy-paste playbook for broken, missing, duplicate, and phantom Django migrations when switching between PR branches."
-summary: "Which migration errors CI actually catches, which slip through, and the exact Docker and local commands to fix every scenario you hit when checking out PRs."
+summary: "The exact Docker and local commands for every broken migration you hit when checking out PRs: phantom migrations, two leaves, duplicates, and forgotten migrations."
 prs: []
 ---
 
@@ -12,7 +12,6 @@ prs: []
 
 **Background**
 
-- [What CI Catches (and What It Doesn't)](#ci)
 - [Two Traps Before You Start](#traps)
 - [Setup: Shortcuts for the Commands Below](#setup)
 - [Step 0: Triage](#triage)
@@ -49,31 +48,9 @@ prs: []
 
 You check out a teammate's PR. It adds a migration. You run the app, switch back to `dev`, and suddenly Django explodes with `NodeNotFoundError` or `InconsistentMigrationHistory`.
 
-Sound familiar? This post is a playbook: what CI catches, what it quietly lets through, and the exact commands to get unstuck. Everything is copy-paste ready, with **Docker** and **local** variants.
+Sound familiar? This post is a playbook: the exact commands to get unstuck, copy-paste ready, with **Docker** and **local** variants.
 
 The examples come from the [Eventyay](https://github.com/fossasia/eventyay) codebase (`app/` directory, `base` app label), but the ideas apply to any Django project. Replace app labels and service names with yours.
-
-<a id="ci"></a>
-
-## What CI Catches (and What It Doesn't)
-
-| Problem | Caught in CI? | Why |
-| --- | --- | --- |
-| Duplicate migration names | Yes | `migrate` fails |
-| Multiple leaf nodes (conflicting migrations) | Yes | `migrate` fails |
-| Missing dependency (`NodeNotFoundError`) | Yes | `migrate` fails |
-| Invalid operations / bad SQL | Yes | `migrate` fails on Postgres |
-| **Model change with no migration file** | **No** | `migrate` has nothing to apply, so it passes |
-
-The CI jobs run `manage.py migrate` against a fresh database, and the test-DB cache key hashes every `migrations/*.py` file, so a changed migration always re-runs the chain. You can't get a false green from a stale dump.
-
-The gap is **forgotten migrations**. `manage.py check` doesn't compare models to migration state, `migrate` happily reports success, and pytest only builds the DB. The only real guard is:
-
-```bash
-python manage.py makemigrations --check --dry-run
-```
-
-If that check lives in a test directory CI doesn't execute, it protects nobody. Move it into a suite that runs. It doesn't need a database connection, so it is cheap.
 
 <a id="traps"></a>
 
