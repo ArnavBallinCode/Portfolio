@@ -6,6 +6,7 @@ const LINKS = [
     { name: 'Experience', href: '/#experience', mobile: false },
     { name: 'Projects', href: '/#projects', mobile: false },
     { name: 'Talks', href: '/#talks', mobile: false },
+    { name: 'Research', href: '/#research', mobile: false },
     { name: 'GSoC', href: '/gsoc', mobile: true },
     { name: 'Blog', href: '/blog', mobile: true },
 ];
