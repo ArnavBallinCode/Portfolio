@@ -30,13 +30,14 @@
     },
     "devDependencies": {
         "@svgr/cli": "^8.1.0",
+        "@tailwindcss/postcss": "^4.3.5",
         "@types/node": "^26",
         "@types/react": "^19.3.3",
         "@types/react-dom": "^19.3.0",
         "eslint": "^9",
         "eslint-config-next": "16.3.5",
         "postcss": "^8.5.35",
-        "tailwindcss": "^3.4.15",
+        "tailwindcss": "^4.3.5",
         "typescript": "^6"
     }
 }
