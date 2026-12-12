@@ -27,8 +27,7 @@ const Hero = () => (
         </div>
 
         <h1 className="mt-10 max-w-xl text-xl font-semibold leading-snug tracking-tight sm:text-2xl">
-            I make things fast: live translation, drone ground control, and ML
-            on tiny devices. ⚡
+            I make things fast: live translation, drone ground control, and AI/ML. ⚡
         </h1>
 
         <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">
