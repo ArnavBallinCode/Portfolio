@@ -86,6 +86,17 @@ const RecognitionSection = () => (
                                                 <ArrowUpRight className="size-3" />
                                             </a>
                                         )}
+                                        {talk.video && (
+                                            <a
+                                                href={talk.video}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="inline-flex items-center gap-0.5 rounded border border-border px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                                            >
+                                                Video
+                                                <ArrowUpRight className="size-3" />
+                                            </a>
+                                        )}
                                     </li>
                                 ))}
                             </ul>

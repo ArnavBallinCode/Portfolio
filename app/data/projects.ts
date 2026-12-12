@@ -67,6 +67,22 @@ export const projects: Project[] = [
         ],
     },
     {
+        title: 'Temporal Graph Instruct',
+        slug: 'temporal-graph-instruct',
+        summary:
+            'Teaching small LLMs step-by-step temporal graph reasoning with synthetic benchmarks, trap probes, and trace verification.',
+        github: 'https://github.com/ArnavBallinCode/temporal-graph-instruct',
+        period: '2026 – Present',
+        badge: 'Research · LLM Reasoning',
+        featured: true,
+        tech: ['Python', 'PyTorch', 'LoRA', 'Qwen2.5-3B', 'LLaMA-3.2-3B'],
+        description: [
+            'Built a synthetic data generator and evaluation harness across 7 temporal-graph tasks (reachability, earliest arrival, temporal paths, and organizational silo checks) with balanced chronological trap probes.',
+            'Showed untrained 3B models (Qwen2.5-3B-Instruct at 38–39%, LLaMA-3.2-3B-Instruct at 32–36%) fail chronological edge ordering on 16–30 node out-of-distribution graphs.',
+            'LoRA fine-tuning Qwen2.5-3B with full step-by-step reasoning traces reached 92.0–92.3% across all 7 OOD tasks (vs. 78.9% answer-only) and 95.5% on temporal-trap probes, with trace verification confirming >99% day-comparison accuracy.',
+        ],
+    },
+    {
         title: 'Transmon-QKD-ML',
         slug: 'transmon-qkd-ml',
         summary:

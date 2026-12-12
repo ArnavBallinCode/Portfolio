@@ -127,6 +127,7 @@ export interface Talk {
     link?: string;
     slides?: string;
     code?: string;
+    video?: string;
     note?: string;
 }
 
@@ -150,7 +151,6 @@ export const events: EventEntry[] = [
         date: '3–5 Nov 2026',
         role: 'Speaker · 7 sessions',
         link: 'https://app.devcon.org/speakers/arnav-angarkar',
-        upcoming: true,
         talks: [
             {
                 title: 'Workshop: Set up Eventyay: Docker Up, PR Out - Get Ready for Your First Contribution to a Real Django + Vue Platform Used by Thousands',
@@ -166,6 +166,7 @@ export const events: EventEntry[] = [
                 title: 'Voxbento: When 2 Seconds Matter — Building Real-Time AI Captions and Live Interpretations',
                 link: 'https://cfp.devcon.org/devcon8/talk/HWKQHS/',
                 slides: 'https://arnavballincode.github.io/Talks/OpenTechSummit2026/',
+                video: 'https://www.youtube.com/watch?v=XR9MJjsAAxY',
                 note: 'OTS',
             },
             {
@@ -278,6 +279,12 @@ export const awards = [
 ];
 
 export const publications = [
+    {
+        title: 'Temporal Graph Instruct: Teaching LLMs Step-by-Step Temporal Graph Reasoning',
+        venue: 'In preparation, 2026',
+        note: 'Synthetic 7-task temporal-graph benchmark and LoRA fine-tuning pipeline for 3B LLMs: full step-by-step trace training raises Qwen2.5-3B from 39% to 92.3% on 16–30 node OOD graphs and 95.5% on temporal-trap probes (vs. 78.9% answer-only).',
+        link: 'https://github.com/ArnavBallinCode/temporal-graph-instruct',
+    },
     {
         title: 'Predicting BB84 Error Rates from Transmon Calibration Data: Learned Surrogates versus Physical Baselines on a 156-Qubit IBM Heron Processor',
         authors:
