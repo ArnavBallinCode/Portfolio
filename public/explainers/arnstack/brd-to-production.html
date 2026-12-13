@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arnstack: from a requirements document to a pull request</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:hsl(240 10% 4%);--card:#fff;--primary:hsl(221 83% 53%);--sec:hsl(240 5% 96%);--muted:hsl(240 4% 42%);--line:hsl(240 6% 86%);--dot:rgba(10,10,12,.09);--ok:hsl(150 55% 33%);--warn:hsl(32 90% 38%)}
+:root[data-theme=dark]{color-scheme:dark;--bg:hsl(40 6% 9%);--ink:hsl(40 12% 91%);--card:hsl(40 5% 11%);--primary:hsl(213 94% 68%);--sec:hsl(40 4% 15%);--muted:hsl(40 5% 63%);--line:hsl(40 4% 26%);--dot:rgba(255,255,255,.07);--ok:hsl(150 50% 60%);--warn:hsl(35 90% 62%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:hsl(40 6% 9%);--ink:hsl(40 12% 91%);--card:hsl(40 5% 11%);--primary:hsl(213 94% 68%);--sec:hsl(40 4% 15%);--muted:hsl(40 5% 63%);--line:hsl(40 4% 26%);--dot:rgba(255,255,255,.07);--ok:hsl(150 50% 60%);--warn:hsl(35 90% 62%)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg) radial-gradient(var(--dot) 1px,transparent 1px) 0 0/24px 24px;color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.mono,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer;min-height:36px}
+button:hover{background:var(--sec)}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 4vw 32px}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(18px,4.5vw,24px);margin:0;letter-spacing:-.02em}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;color:var(--muted);margin:10px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:18px;height:12px;border:2px solid var(--primary);border-radius:4px;display:inline-block}
+.sw.lead{border-color:var(--ok)}.sw.sub{border-color:var(--muted);border-width:1.5px}.sw.plan{border:2px dashed var(--warn)}
+.rail{display:flex;gap:4px;margin:8px 0}
+.rail button{flex:1;padding:0;min-height:10px;height:10px;border-radius:5px;background:var(--line);border:0}
+.rail button[aria-current=true]{background:var(--primary)}
+.rail button.p{background:repeating-linear-gradient(90deg,var(--warn) 0 4px,var(--line) 4px 8px)}
+.rail button.p[aria-current=true]{background:var(--warn)}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:clamp(14px,3vw,26px);min-height:430px}
+.num{font-size:13px;color:var(--muted)}
+h2{font-size:clamp(20px,5vw,28px);line-height:1.2;margin:2px 0 8px;letter-spacing:-.02em}
+.cap{margin:0 0 14px;max-width:62ch}
+.cmd{display:block;background:var(--sec);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:0 0 16px;font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}
+.row+.row{margin-top:14px}
+.arrow{align-self:center;color:var(--muted);font-size:20px}
+.node{flex:1 1 200px;max-width:100%;border:2px solid var(--primary);border-radius:10px;padding:10px 12px;background:var(--card);position:relative}
+.node.lead{border-color:var(--ok)}
+.node.sub{border:1.5px solid var(--muted)}
+.node.doc{border:1.5px solid var(--line);background:var(--sec);border-radius:4px}
+.node.you{border:1.5px solid var(--ink);border-radius:20px}
+.node.plan{border:2px dashed var(--warn)}
+.role{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.node b{display:block;font-size:15px}
+.node p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.tag{position:absolute;top:-10px;right:10px;background:var(--warn);color:var(--bg);font-size:11px;font-weight:700;padding:1px 8px;border-radius:9px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.chip{font:11px ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--primary);color:var(--primary);border-radius:10px;padding:1px 8px}
+.note{margin:16px 0 0;font-size:14px;border-left:3px solid var(--primary);padding:2px 0 2px 10px;color:var(--muted)}
+.note.plan{border-color:var(--warn)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.ctl .sp{flex:1}
+.side{margin-top:14px;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--muted)}
+.side .chip{margin:2px 3px 2px 0}
+.bar{height:3px;background:var(--line);border-radius:2px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--primary)}
+.play .bar i{animation:fill var(--dur) linear forwards}
+.paused .bar i{animation-play-state:paused}
+@keyframes fill{to{width:100%}}
+.in{opacity:0;transform:translateY(8px);animation:rise .5s ease forwards;animation-delay:calc(var(--i)*.35s)}
+.paused .in{animation:none;opacity:1;transform:none}
+@keyframes rise{to{opacity:1;transform:none}}
+.stat{position:absolute;left:-9999px}
+@media (max-width:480px){.node{flex-basis:100%}.arrow{transform:rotate(90deg);width:100%;text-align:center;line-height:1}.stage{min-height:0}}
+@media (prefers-reduced-motion:reduce){.in{animation:none;opacity:1;transform:none}.bar i{animation:none!important;width:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><div class="kicker">Arnstack explainer</div><h1>From a requirements document to a pull request</h1></div>
+ <button id="theme" type="button" aria-label="Switch light or dark">Light / dark</button>
+</header>
+<div class="legend" aria-label="Legend">
+ <span><i class="sw"></i>Orchestrator = the manager: plans, assigns, checks. Never edits code.</span>
+ <span><i class="sw lead"></i>Team lead: only when one area has several related tasks.</span>
+ <span><i class="sw sub"></i>Sub-agent = a helper with one job.</span>
+ <span><i class="sw plan"></i>Planned, not built yet.</span>
+</div>
+<div class="rail" id="rail" role="group" aria-label="Scenes"></div>
+<main class="stage" id="stage" aria-live="polite"></main>
+<div class="bar" aria-hidden="true"><i id="fill"></i></div>
+<div class="ctl">
+ <button id="prev" type="button">&larr; Prev</button>
+ <button id="pp" type="button" aria-pressed="false">Pause</button>
+ <button id="next" type="button">Next &rarr;</button>
+ <button id="replay" type="button">Replay scene</button>
+ <span class="sp"></span>
+ <span class="num" id="pos"></span>
+</div>
+<p class="num">Keys: Space play/pause, &larr; &rarr; change scene, R replay scene.</p>
+<div class="side" id="side"></div>
+</div>
+<script>
+(function(){
+var DUR=9;
+var S=[
+{t:"You hand over the requirements",c:"You give Arnstack a BRD (a business requirements document). It is treated as a list of what to build, never as permission to do risky things.",cmd:"$orchestrator BRD.md\n# or: arnstack run BRD.md --compact     (resume later: arnstack resume)",
+ rows:[[{k:"you",r:"You",b:"Hand over BRD.md",p:"Say what you want built."},{k:"doc",r:"Input",b:"BRD.md",p:"Requirements, limits, things to leave out."},{k:"orch",r:"Orchestrator",b:"Takes the job",p:"Plans, assigns, checks. Never edits code.",ch:["orchestrator"]}]],
+ n:"Nothing is built yet. First Arnstack decides how much machinery the job really needs."},
+{t:"Pick the lightest path that works",c:"Small job: one ordinary session does it. Several related tasks in one area: a team lead handles that area. Several independent areas: the orchestrator splits the work.",cmd:"direct session  ->  team lead  ->  orchestrator + sub-agents",
+ rows:[[{k:"sub",r:"Direct",b:"One session",p:"Routine or single-item work. No extra planning."},{k:"lead",r:"Team lead",b:"One area",p:"Appears only for several related tasks. Does small ones itself."},{k:"orch",r:"Orchestrator",b:"Many areas",p:"One sub-agent per independent task.",ch:["orchestrator"]}]],
+ n:"Team leads are not a standing crew. There is none until an area needs one."},
+{t:"Read once, then plan in phases",c:"The orchestrator reads the BRD one time and lists the requirement IDs, limits and exclusions. A big BRD is cut into phases, each shipped as its own pull request.",cmd:"skill: learn (recall project facts)  ->  skill: plan\nepic issue + one phase issue per phase (after you approve)",
+ rows:[[{k:"orch",r:"Orchestrator",b:"Reads the BRD",p:"Requirement IDs, constraints, exclusions.",ch:["learn","plan"]},{k:"doc",r:"Artifact",b:"Epic issue",p:"One big task for the whole goal, with progress."},{k:"doc",r:"Artifact",b:"Phase issues",p:"Smaller tasks: phase 1, phase 2, phase 3 ..."}]],
+ n:"Splits only when the BRD has more than one subsystem or roughly six or more items."},
+{t:"Write the plan down, then have it checked",c:"The plan becomes a ledger: a list of items, each with an owner area and a finish test. A fresh session that did not write it checks the plan before any code is written.",cmd:"arnstack flow plan   (writes the ledger)\nplan review rejects  ->  arnstack flow revise",
+ rows:[[{k:"doc",r:"Artifact",b:"Ledger",p:"The task list: items, order, who owns which files."},{k:"sub",r:"Sub-agent: review",b:"Plan reviewer",p:"A new helper that has not seen the work. Gives feedback only. Used when there is more than one item.",ch:["review"]},{k:"orch",r:"Orchestrator",b:"Fixes the plan",p:"Revises it if the reviewer says no.",ch:["orchestrator"]}],[{k:"sub",r:"Sub-agent: design",b:"Optional design pass",p:"Only for screens and visual items.",ch:["design"]}]],
+ n:"Design is optional. It shows up only if the BRD has user-interface items."},
+{t:"Hand out the work",c:"For each independent item the orchestrator reserves a slot, then starts a sub-agent. How many run at once depends on the effort setting: 1, 2 or 4.",cmd:"arnstack flow reserve api --compact\neffort: economy 1 | balanced 2 | thorough 4 at a time",
+ rows:[[{k:"sub",r:"Sub-agent: build",b:"Item: API",p:"Builds one thing, in its own files.",ch:["build"]},{k:"sub",r:"Sub-agent: build",b:"Item: screens",p:"Builds a different thing in parallel.",ch:["build"]},{k:"sub",r:"Sub-agent: debug",b:"Item: bug fix",p:"Finds the cause first, then fixes it.",ch:["debug"]}],[{k:"lead",r:"Team lead",b:"Only here, if needed",p:"One area with several related tasks. A task done in one turn is done by the lead itself."}]],
+ n:"Each sub-agent gets one task and one mode. Its model is not chosen by effort."},
+{t:"Check every result, do not just trust it",c:"Each sub-agent sends back a short report with evidence. The orchestrator checks it against the real change, then accepts or rejects. Three failures on one item and it is marked rejected.",cmd:"arnstack flow report api 1 \"where the evidence is\"\narnstack flow accept api 1 \"what was verified\"   (or reject / block)",
+ rows:[[{k:"sub",r:"Sub-agent",b:"Reports back",p:"Short evidence, not a story.",ch:["build"]},{k:"orch",r:"Orchestrator",b:"Verifies",p:"Runs the check itself where it can.",ch:["verify"]},{k:"doc",r:"Ledger",b:"Accepted or rejected",p:"Failed work goes back for a fix, up to three tries."}]],
+ n:"The orchestrator is the only one who writes to the ledger."},
+{t:"Put it together, then review and test it fresh",c:"Once the pieces are combined, one fresh session reviews the final change and a different fresh session tests it. Neither wrote any of it.",cmd:"integration item  ->  review session (report only)  ->  test session (no source edits)",
+ rows:[[{k:"sub",r:"Sub-agent: build",b:"Integration",p:"Joins the pieces into one change.",ch:["build"]},{k:"sub",r:"Sub-agent: review",b:"Fresh reviewer",p:"Reads the final change. Reports findings only.",ch:["review"]},{k:"sub",r:"Sub-agent: test",b:"Fresh tester",p:"Exercises the behaviour. Edits no product code.",ch:["test"]}]],
+ n:"Review and test are separate single sessions, not a testing team. If the code changes afterwards, the old checks no longer count."},
+{t:"Planned: a stricter security review",c:"For payments, rewards and sign-in, a second independent review with a tougher checklist would run after the normal one. This is a plan, not a feature you can use today.",cmd:"planned: stricter review mode (payments, rewards, sign-in)",
+ rows:[[{k:"sub",r:"Sub-agent: review",b:"Normal review",p:"Real today.",ch:["review"]},{k:"plan",r:"Planned",b:"Security review",p:"Another fresh session, stricter checklist, report only.",tag:1}]],
+ n:"The normal review checklist does not yet have a security section.",pl:1},
+{t:"Deliver as a pull request",c:"Only when you ask for it. One phase becomes one pull request (a proposed change) that says which epic it is part of. Then Arnstack watches the automatic checks and review comments until it is ready.",cmd:"skill: file-pr  ->  full-stop (stops at ready to merge)\n                 or full-send (second review via agy-loop, then merges)\nskill: babysit-pr  ->  \"Ready to merge\"",
+ rows:[[{k:"orch",r:"Orchestrator",b:"Opens the pull request",p:"\"Part of the epic\", \"Closes the phase issue\".",ch:["file-pr"]},{k:"doc",r:"Artifact",b:"Pull request",p:"A proposed change. One per phase."},{k:"orch",r:"Orchestrator",b:"Watches it",p:"Automatic checks and review comments. Tells you when ready.",ch:["babysit-pr","agy-loop"]}]],
+ n:"Without a delivery request you just get the local change handed back."},
+{t:"Record it and go to the next phase",c:"After the merge the phase is marked shipped, the epic is updated and the next phase can start. At the end you get a short summary.",cmd:"arnstack flow ship <phase> <PR URL>\narnstack flow finish \"proof of delivery\"",
+ rows:[[{k:"doc",r:"Artifact",b:"Phase shipped",p:"Epic progress goes up by one."},{k:"orch",r:"Orchestrator",b:"Starts next phase",p:"Same loop again from planning.",ch:["reconcile-epic"]},{k:"orch",r:"Orchestrator",b:"Final summary",p:"What passed, what is left.",ch:["handoff","learn"]}]],
+ n:"Lessons from the run are proposed to you for approval. Sharing them across projects is still planned."},
+{t:"Planned: after merge",c:"Today the flow stops at the pull request. Deploying, watching production, and an alert coming back as a new issue are ideas, not parts of Arnstack. Cheaper models for review and test are also planned.",cmd:"planned: deploy -> monitor -> alert becomes an issue -> back to step 1",
+ rows:[[{k:"plan",r:"Planned",b:"Deploy",p:"Not part of Arnstack.",tag:1},{k:"plan",r:"Planned",b:"Monitor",p:"Not part of Arnstack.",tag:1},{k:"plan",r:"Planned",b:"Alert becomes an issue",p:"Today a person files the issue.",tag:1}],[{k:"plan",r:"Planned",b:"Cheaper model per mode",p:"For review, test and triage.",tag:1}]],
+ n:"Nothing here runs automatically.",pl:1},
+{t:"The whole picture",c:"Requirements in, pull request out. Planning and checking stay with the orchestrator. Work, review and test are done by separate sessions.",cmd:"BRD -> plan -> ledger -> build -> verify -> review -> test -> PR -> ship",
+ rows:[[{k:"you",r:"You",b:"BRD",p:"What to build."},{k:"orch",r:"Orchestrator",b:"Plans and checks",p:"Never edits code.",ch:["plan","verify"]},{k:"sub",r:"Sub-agents",b:"Build, review, test",p:"One task each, fresh for review and test."},{k:"doc",r:"Result",b:"Pull request ready to merge",p:"You decide the merge, unless you chose full-send."}]],
+ n:"Planned and not shown as working: security review, production alerts, cheaper models."}
+];
+var SIDE=["improve","takeover","modernise","leaving-pr-comments","work-later","teach","teach-coursework","in-your-own-words"];
+var $=function(i){return document.getElementById(i)};
+var st=$("stage"),rail=$("rail"),cur=0,playing=true,timer=null;
+var rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+if(rm)playing=false;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var n=0;
+function node(o){var h='<div class="node '+o.k+' in" style="--i:'+(n++)+'">'+(o.tag?'<span class="tag">planned</span>':'')+'<span class="role">'+esc(o.r)+'</span><b>'+esc(o.b)+'</b><p>'+esc(o.p)+'</p>';
+ if(o.ch)h+='<div class="chips">'+o.ch.map(function(c){return'<span class="chip">'+esc(c)+'</span>'}).join('')+'</div>';return h+'</div>'}
+function render(){
+ var s=S[cur];n=0;
+ var h='<div class="num">Step '+(cur+1)+' of '+S.length+(s.pl?' &middot; planned':'')+'</div><h2>'+esc(s.t)+'</h2><p class="cap">'+esc(s.c)+'</p><code class="cmd mono in" style="--i:0">'+esc(s.cmd)+'</code>';
+ s.rows.forEach(function(r){h+='<div class="row">'+r.map(function(o,i){return(i?'<span class="arrow in" style="--i:'+n+'" aria-hidden="true">&rarr;</span>':'')+node(o)}).join('')+'</div>'});
+ h+='<p class="note in'+(s.pl?' plan':'')+'" style="--i:'+(n+1)+'">'+esc(s.n)+'</p>';
+ st.innerHTML=h;
+ [].forEach.call(rail.children,function(b,i){b.setAttribute("aria-current",i===cur?"true":"false")});
+ $("pos").textContent=(cur+1)+" / "+S.length;
+ restart();
+}
+function restart(){
+ var f=$("fill");f.style.animation="none";void f.offsetWidth;f.style.animation="";
+ f.parentNode.className="bar"+(playing&&!rm?" play":"");f.style.setProperty("--dur",DUR+"s");
+ document.body.className=playing?"play":"paused";
+ clearTimeout(timer);
+ if(playing&&!rm)timer=setTimeout(function(){go(cur+1,true)},DUR*1000);
+ $("pp").textContent=playing?"Pause":"Play";$("pp").setAttribute("aria-pressed",String(!playing));
+}
+function go(i,auto){
+ if(i>=S.length){if(auto){i=0}else return}
+ if(i<0)return;cur=i;render();
+}
+S.forEach(function(s,i){var b=document.createElement("button");b.type="button";b.title=(i+1)+". "+s.t;b.setAttribute("aria-label","Step "+(i+1)+": "+s.t);if(s.pl)b.className="p";b.onclick=function(){go(i)};rail.appendChild(b)});
+$("prev").onclick=function(){go(cur-1)};
+$("next").onclick=function(){go(cur+1)};
+$("replay").onclick=function(){render()};
+$("pp").onclick=function(){playing=!playing;restart()};
+document.addEventListener("keydown",function(e){
+ if(e.target.tagName==="BUTTON"&&e.key===" ")return;
+ if(e.key===" "){e.preventDefault();playing=!playing;restart()}
+ else if(e.key==="ArrowRight")go(cur+1);
+ else if(e.key==="ArrowLeft")go(cur-1);
+ else if(e.key==="r"||e.key==="R")render();
+});
+$("theme").onclick=function(){var r=document.documentElement,d=r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");r.setAttribute("data-theme",d==="dark"?"light":"dark")};
+$("side").innerHTML='<b>Side skills you call yourself, outside the main flow:</b> '+SIDE.map(function(c){return'<span class="chip">'+c+'</span>'}).join(' ')+'<br>They help with existing PRs, old PRs, audits, review comments, later runs and learning. They are not steps.';
+render();
+})();
+</script>
+</body>
+</html>

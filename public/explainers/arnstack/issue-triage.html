@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From problem report to pull request: how arnstack triages issues</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#0a0a0b;--card:#fff;--pri:#2563eb;--tint:#e8effd;--sec:#f4f4f5;--mut:#5f5f66;--line:#d4d4da;--amb:#b86118;--atint:#fbeedd;--dot:rgba(10,10,11,.09);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:root.dark{color-scheme:dark;--bg:#171615;--ink:#e9e7e2;--card:#1f1e1c;--pri:#6cb0f8;--tint:#243247;--sec:#262523;--mut:#a29f99;--line:#46443f;--amb:#e0954a;--atint:#3a2c1c;--dot:rgba(255,255,255,.07)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg) radial-gradient(var(--dot) 1px,transparent 1px) 0 0/24px 24px;color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:14px 4vw 28px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:clamp(18px,4.6vw,24px);margin:0;letter-spacing:-.02em;flex:1 1 220px}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:36px}
+button:hover{background:var(--sec)}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.bar{height:4px;background:var(--line);border-radius:2px;margin:10px 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--pri)}
+.dots{display:flex;gap:6px;justify-content:center;margin:2px 0 10px}
+.dots button{width:14px;height:14px;min-height:0;padding:0;border-radius:50%;background:var(--line);border:0}
+.dots button[aria-current=true]{background:var(--pri)}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(12px,3vw,24px);min-height:380px}
+.scene{display:none}.scene.on{display:block}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--mut);text-transform:uppercase}
+h2{margin:2px 0 6px;font-size:clamp(20px,5vw,28px);letter-spacing:-.02em;line-height:1.2}
+.cap{margin:0 0 14px;max-width:62ch}
+.cap2{margin:12px 0 0;color:var(--mut);font-size:14px;max-width:70ch}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.col{display:flex;flex-direction:column;gap:8px}
+.node{border:1.6px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--card);flex:1 1 150px;min-width:0}
+.node b{display:block;font-size:15px}
+.node small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+.node.orch{border:2.6px solid var(--pri)}
+.node.hot{background:var(--tint);border-color:var(--pri)}
+.node.plan{border-style:dashed;position:relative}
+.node.plan.hot{background:var(--atint);border-color:var(--amb)}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.07em;color:var(--amb);border:1px dashed var(--amb);border-radius:6px;padding:0 5px;margin-left:6px;vertical-align:middle;text-transform:uppercase}
+.chip{display:inline-block;font:600 12px var(--mono);border:1.2px solid var(--pri);border-radius:999px;padding:1px 9px;margin:6px 4px 0 0;background:var(--bg)}
+.chip.p{border-color:var(--amb);border-style:dashed}
+.arr{align-self:center;color:var(--mut);font-size:20px;flex:0 0 auto}
+.issue{flex:1 1 140px}
+.issue b{font-family:var(--mono);font-size:13px}
+.note{border-left:3px solid var(--pri);padding:4px 12px;margin:12px 0 0;background:var(--sec);border-radius:0 8px 8px 0;font-size:14px}
+.note.amb{border-color:var(--amb)}
+code{font:13px var(--mono);background:var(--sec);padding:1px 5px;border-radius:5px;word-break:break-word}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--mut);text-transform:uppercase;margin:12px 0 4px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+th{background:var(--sec);font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+.tablewrap{overflow-x:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:12px}
+.legend span::before{content:"";display:inline-block;width:20px;height:11px;border:1.6px solid var(--line);border-radius:4px;margin-right:6px;vertical-align:-1px}
+.legend .o::before{border:2.6px solid var(--pri)}.legend .d::before{border-style:dashed}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.ctl .sp{flex:1}
+.hint{font-size:12px;color:var(--mut)}
+/* animation: pieces slide in one after another when a scene opens */
+.scene.on .a{animation:in .55s both;animation-delay:calc(var(--d,0)*.55s)}
+.scene.on .a.pulse{animation:in .55s both,pulse 2.4s ease-in-out infinite;animation-delay:calc(var(--d,0)*.55s),calc(var(--d,0)*.55s + .6s)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{background:var(--card)}50%{background:var(--tint)}}
+@keyframes pulseA{0%,100%{background:var(--card)}50%{background:var(--atint)}}
+.scene.on .a.pulse.plan{animation-name:in,pulseA}
+@media (max-width:620px){.arr{flex-basis:100%;text-align:center;transform:rotate(90deg);height:22px;line-height:22px}}
+@media (prefers-reduced-motion:reduce){.scene.on .a,.scene.on .a.pulse{animation:none!important}}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>From problem report to pull request</h1>
+  <button id="theme" aria-label="Switch light or dark">Light / dark</button>
+</header>
+<div class="bar" aria-hidden="true"><i id="prog"></i></div>
+<div class="dots" id="dots" role="group" aria-label="Go to scene"></div>
+
+<main class="stage" id="stage" aria-live="polite">
+
+<section class="scene" data-t="A report arrives">
+  <div class="kicker">Scene 1 of 9</div>
+  <h2>A problem report arrives</h2>
+  <p class="cap">Someone finds something broken and writes it down. Each written report is an <b>issue</b>. Here are three.</p>
+  <div class="row">
+    <div class="node issue a" style="--d:0"><b>#42</b><small>The export ignores the filter I chose</small></div>
+    <div class="node issue a" style="--d:1"><b>#43</b><small>Filtered export is wrong on page 2</small></div>
+    <div class="node issue a" style="--d:2"><b>#57</b><small>Customers get two receipt emails</small></div>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <div class="node plan a pulse" style="--d:3"><b>Production alert becomes an issue <span class="tag">planned</span></b><small>Not built yet. Today a person writes the issue.</small></div>
+    <div class="node plan a pulse" style="--d:4"><b>Deploy, monitor <span class="tag">planned</span></b><small>Releasing the fix and watching it live is not part of arnstack.</small></div>
+    <div class="node plan a pulse" style="--d:5"><b>Cheaper model per mode <span class="tag">planned</span></b><small>Not built yet. Every helper uses the same model today.</small></div>
+  </div>
+  <div class="legend"><span>real today</span><span class="d">dashed orange = planned, not built yet</span></div>
+</section>
+
+<section class="scene" data-t="Pick the path">
+  <div class="kicker">Scene 2 of 9</div>
+  <h2>How many issues are there?</h2>
+  <p class="cap">The answer picks the lightest route that still works. More helpers are not always better.</p>
+  <div class="row">
+    <div class="node a" style="--d:0"><b>One small bug</b><small>Stay in one direct session. One helper does everything, and there is no plan review.</small><span class="chip">debug</span></div>
+    <div class="node orch a" style="--d:1"><b>Several issues</b><small>Hand them to the <b style="display:inline">orchestrator</b>, which plans and checks but never edits code.</small><span class="chip">orchestrator</span></div>
+  </div>
+  <p class="note a" style="--d:2">You ask in plain words: <code>$orchestrator Use team-lead mode for #42, #43, #57</code>. If only one small item is left, a direct session is recommended unless you chose orchestration.</p>
+  <div class="legend"><span class="o">Orchestrator = the manager (blue)</span><span>Sub-agent = a helper with one job (grey)</span><span class="d">Dashed orange = planned, not built yet</span></div>
+</section>
+
+<section class="scene" data-t="The lone bug">
+  <div class="kicker">Scene 3 of 9 · path 1</div>
+  <h2>A lone bug stays in one session</h2>
+  <p class="cap">One helper handles the whole thing, in order. The bug, its test and the fix all live in the same few lines of code, so splitting them up would only add hand-offs. The steps are debug, test, fix, verify.</p>
+  <div class="node a" style="--d:0;border-width:2px"><b>One direct session for #42</b>
+    <div class="row" style="margin-top:6px;gap:6px">
+      <div class="node hot a pulse" style="--d:1;flex-basis:120px"><b>1. Find it</b><small>Reproduce the problem</small><span class="chip">debug</span></div>
+      <div class="node hot a pulse" style="--d:2;flex-basis:120px"><b>2. Lock it</b><small>A test that fails first</small><span class="chip">test</span></div>
+      <div class="node hot a pulse" style="--d:3;flex-basis:120px"><b>3. Fix it</b><small>The smallest change that works</small></div>
+      <div class="node hot a pulse" style="--d:4;flex-basis:120px"><b>4. Prove it</b><small>Run it again, with fresh results</small><span class="chip">verify</span></div>
+    </div></div>
+  <p class="note a" style="--d:5">If the proof fails, the session goes back to step 1. When it passes, <span class="chip" style="margin:0">file-pr</span> opens a <b>pull request</b> (a proposed change): a proposal to add the fix to the project, with the evidence attached.</p>
+</section>
+
+<section class="scene" data-t="Sort and group">
+  <div class="kicker">Scene 4 of 9 · path 2</div>
+  <h2>Several issues: read, sort, group</h2>
+  <p class="cap">The orchestrator reads each issue, its branch and any linked pull requests once. It groups issues that share one cause so they get one fix and one pull request.</p>
+  <div class="row">
+    <div class="node orch a" style="--d:0;flex-basis:200px"><b>Orchestrator</b><small>The manager: reads, groups, assigns. Never edits code.</small><span class="chip">orchestrator</span></div>
+    <span class="arr a" style="--d:1">→</span>
+    <div class="col" style="flex:2 1 260px">
+      <div class="node hot a" style="--d:2"><b>Group A: #42 + #43</b><small>Same cause: the filter is lost. One fix, one pull request.</small></div>
+      <div class="node hot a" style="--d:3"><b>Group B: #57</b><small>Duplicate emails. Separate cause, separate files.</small></div>
+    </div>
+  </div>
+  <p class="note a" style="--d:4"><b>Check for overlap.</b> If two groups would edit the same files, they wait for each other instead of colliding.</p>
+  <p class="note a" style="--d:5">A <b>team lead</b> appears only when one area holds several related tasks, and it does the small ones itself. It is not a standing role.</p>
+</section>
+
+<section class="scene" data-t="Check the plan">
+  <div class="kicker">Scene 5 of 9 · path 2</div>
+  <h2>A fresh pair of eyes checks the plan</h2>
+  <p class="cap">Before any fixing starts, a separate plan reviewer looks at the list. It only reports. It may ask the orchestrator to regroup. A single-item job skips this step.</p>
+  <div class="row">
+    <div class="node a" style="--d:0"><b>Plan reviewer</b><small>A new session. Report only: it changes nothing.</small></div>
+    <span class="arr a" style="--d:1">→</span>
+    <div class="node a" style="--d:2;flex-basis:100%"><b>The task list (the "ledger")</b>
+      <div class="tablewrap"><table><tr><th>Item</th><th>Covers</th><th>Owns files</th><th>Status</th></tr>
+      <tr><td>1</td><td>#42 + #43</td><td>export code</td><td>ready</td></tr>
+      <tr><td>2</td><td>#57</td><td>email code</td><td>ready</td></tr></table></div>
+      <small style="margin-top:6px">Written with <code>arnstack flow plan</code>. If the reviewer rejects the list, it is revised first.</small></div>
+  </div>
+</section>
+
+<section class="scene" data-t="Fix in parallel">
+  <div class="kicker">Scene 6 of 9 · path 2</div>
+  <h2>One helper per group fixes it</h2>
+  <p class="cap">Each sub-agent gets one task in one mode. For bugs that mode is <b>debug</b>: reproduce, isolate, write the failing test first, then make the smallest fix. A feature-type issue would use build mode.</p>
+  <div class="row">
+    <div class="node hot a pulse" style="--d:0"><b>Sub-agent 1 (a helper with one job) · group A</b><small>#42 + #43. Owns only the export code.</small><span class="chip">debug</span></div>
+    <div class="node hot a pulse" style="--d:1"><b>Sub-agent 2 · group B</b><small>#57. Owns only the email code.</small><span class="chip">debug</span></div>
+  </div>
+  <p class="note a" style="--d:2"><b>How many at once?</b> The effort setting only sets the cap: economy 1, balanced 2, thorough 4. Each helper slot is reserved first, and each helper sends back one short report.</p>
+</section>
+
+<section class="scene" data-t="Prove and accept">
+  <div class="kicker">Scene 7 of 9 · path 2</div>
+  <h2>Prove it, then accept or send back</h2>
+  <p class="cap">A report is a claim, not proof. The orchestrator compares the evidence with the original condition on the combined change.</p>
+  <div class="row">
+    <div class="node a" style="--d:0"><b>Fresh evidence</b><small>The failing test now passes. The suite still passes.</small><span class="chip">verify</span></div>
+    <span class="arr a" style="--d:1">→</span>
+    <div class="node orch a" style="--d:2"><b>Orchestrator decides</b><small><code>flow accept</code> or <code>flow reject</code>. After three failed checks the item is reported as rejected. Other work stays open.</small></div>
+  </div>
+  <p class="note a" style="--d:3">A stub file or a green check from an older version does not count. The orchestrator reopens work only for requirements that were missed.</p>
+</section>
+
+<section class="scene" data-t="Fresh eyes">
+  <div class="kicker">Scene 8 of 9 · path 2</div>
+  <h2>Fresh sessions look again</h2>
+  <p class="cap">The helper that wrote the fix never reviews or tests it. Each of these is a new one-job session, not a standing team.</p>
+  <div class="row">
+    <div class="node hot a pulse" style="--d:0"><b>Review session</b><small>Report only. Checks side effects, for example that an unfiltered export is still right.</small><span class="chip">review</span></div>
+    <span class="arr a" style="--d:1">→</span>
+    <div class="node hot a pulse" style="--d:2"><b>Test session</b><small>Runs the checks. Makes no source edits.</small><span class="chip">test</span></div>
+    <span class="arr a" style="--d:3">→</span>
+    <div class="node plan a pulse" style="--d:4"><b>Security review <span class="tag">planned</span></b><small>A stricter independent review, only when the issue touches payments, rewards or sign-in. Not built yet.</small></div>
+  </div>
+</section>
+
+<section class="scene" data-t="Deliver">
+  <div class="kicker">Scene 9 of 9 · the end</div>
+  <h2>A pull request, ready for you</h2>
+  <p class="cap">The flow ends at a pull request. Nothing is released or deployed automatically, and nothing is merged unless you asked for that.</p>
+  <div class="row">
+    <div class="node a" style="--d:0"><b>Open the pull request</b><small>Links the issues, summarises the evidence.</small><span class="chip">file-pr</span></div>
+    <span class="arr a" style="--d:1">→</span>
+    <div class="node hot a pulse" style="--d:2"><b>Watch it</b><small>Follows checks and comments, then says "Ready to merge". You merge.</small><span class="chip">babysit-pr</span></div>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <div class="node a" style="--d:3"><b>If you ask for more</b><small><span class="chip" style="margin:0">full-stop</span> stops at ready to merge. <span class="chip" style="margin:0">full-send</span> also gets an outside review (<span class="chip" style="margin:0">agy-loop</span>) and merges once it passes.</small></div>
+    <div class="node a" style="--d:4"><b>Start from an existing pull request</b><small><span class="chip" style="margin:0">takeover</span> continues someone's work on it. <span class="chip" style="margin:0">modernise</span> refreshes an old one.</small></div>
+  </div>
+  <div class="lbl a" style="--d:5">Side skills you call yourself (not steps)</div>
+  <div class="a" style="--d:5"><span class="chip">improve</span><span class="chip">takeover</span><span class="chip">modernise</span><span class="chip">leaving-pr-comments</span><span class="chip">work-later</span><span class="chip">teach</span><span class="chip">teach-coursework</span><span class="chip">in-your-own-words</span></div>
+</section>
+
+</main>
+
+<div class="ctl">
+  <button id="prev" aria-label="Previous scene">◀ Prev</button>
+  <button id="play" aria-pressed="false">Pause</button>
+  <button id="next" aria-label="Next scene">Next ▶</button>
+  <button id="replay">Replay</button>
+  <span class="sp"></span>
+  <span class="hint">Keys: space plays or pauses, ← → change scene</span>
+</div>
+</div>
+<script>
+(function(){
+var S=[].slice.call(document.querySelectorAll('.scene')),i=0,playing=true,tick=null,DUR=9000,start=0;
+var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(reduce)playing=false;
+var dots=document.getElementById('dots'),prog=document.getElementById('prog'),playB=document.getElementById('play');
+S.forEach(function(s,n){var b=document.createElement('button');b.setAttribute('aria-label','Scene '+(n+1)+': '+s.dataset.t);b.onclick=function(){go(n)};dots.appendChild(b)});
+function show(){S.forEach(function(s,n){s.classList.toggle('on',n===i)});
+ [].forEach.call(dots.children,function(b,n){b.setAttribute('aria-current',n===i)});
+ prog.style.width=((i+1)/S.length*100)+'%';start=Date.now()}
+function go(n){i=(n+S.length)%S.length;show()}
+function setPlay(p){playing=p;playB.textContent=p?'Pause':'Play';playB.setAttribute('aria-pressed',p);start=Date.now()}
+setInterval(function(){if(playing&&Date.now()-start>=DUR){if(i<S.length-1)go(i+1);else go(0)}},250);
+document.getElementById('prev').onclick=function(){go(i-1)};
+document.getElementById('next').onclick=function(){go(i+1)};
+document.getElementById('replay').onclick=function(){go(0);setPlay(!reduce)};
+playB.onclick=function(){setPlay(!playing)};
+document.addEventListener('keydown',function(e){if(e.target.tagName==='BUTTON'&&e.key===' ')return;
+ if(e.key===' '){e.preventDefault();setPlay(!playing)}
+ else if(e.key==='ArrowRight')go(i+1);else if(e.key==='ArrowLeft')go(i-1)});
+var r=document.documentElement;
+if(matchMedia('(prefers-color-scheme:dark)').matches)r.classList.add('dark');
+document.getElementById('theme').onclick=function(){r.classList.toggle('dark')};
+setPlay(playing);show();
+})();
+</script>
+</body>
+</html>
