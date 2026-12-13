@@ -101,6 +101,36 @@ export default async function ProjectPage({ params }: Props) {
                 </ul>
             </section>
 
+            {project.explainers && project.explainers.length > 0 && (
+                <section className="mt-12">
+                    <h2 className="section-title">How it works</h2>
+                    <div className="space-y-10">
+                        {project.explainers.map((e) => (
+                            <figure key={e.src}>
+                                <iframe
+                                    src={e.src}
+                                    title={e.title}
+                                    loading="lazy"
+                                    sandbox="allow-scripts"
+                                    className="h-[640px] w-full rounded-xl border border-border bg-background"
+                                />
+                                <figcaption className="mt-2 text-sm text-muted-foreground">
+                                    {e.caption}{' '}
+                                    <a
+                                        href={e.src}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="underline underline-offset-2 hover:text-foreground"
+                                    >
+                                        Open full page
+                                    </a>
+                                </figcaption>
+                            </figure>
+                        ))}
+                    </div>
+                </section>
+            )}
+
             <section className="mt-12">
                 <h2 className="section-title">Stack</h2>
                 <div className="flex flex-wrap gap-1.5">

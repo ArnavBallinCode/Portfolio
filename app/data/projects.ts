@@ -11,6 +11,8 @@ export interface Project {
     /** Award or recognition shown as a badge. */
     badge?: string;
     featured?: boolean;
+    /** Interactive walkthroughs embedded on the project page (files in /public). */
+    explainers?: { title: string; src: string; caption: string }[];
 }
 
 export const projects: Project[] = [
@@ -64,6 +66,33 @@ export const projects: Project[] = [
             'Built a fully offline, privacy-first enterprise RAG system: no external API calls, no cloud, no data leaving the network. Runner-up at HAL Aerothon ’26.',
             'Quantized local LLM inference via Llama.cpp, vector search with ChromaDB and orchestration with LangChain behind a FastAPI service.',
             'Multi-format document ingestion and department-scoped access control so teams only query their own documents.',
+        ],
+    },
+    {
+        title: 'arnstack',
+        slug: 'arnstack',
+        summary:
+            'Agent skills for shipping code: plan, build, review, test and open the pull request, with a human making the final merge.',
+        github: 'https://github.com/ArnavBallinCode/arnstack',
+        period: '2026 – Present',
+        tech: ['Agent skills', 'Claude Code', 'Codex', 'Node.js', 'GitHub Actions'],
+        explainers: [
+            {
+                title: 'From requirements to pull request',
+                src: '/explainers/arnstack/brd-to-production.html',
+                caption:
+                    'How an orchestrator splits a requirements document into work, with independent review and test before the PR.',
+            },
+            {
+                title: 'How issues are triaged',
+                src: '/explainers/arnstack/issue-triage.html',
+                caption: 'From a problem report to a pull request, step by step.',
+            },
+        ],
+        description: [
+            'Open-source pack of agent skills that installs into Codex, Claude Code and Antigravity: takeover, file-pr, babysit-pr, plan, improve, teach and more.',
+            'An orchestrator plans and verifies, sub-agents each own one item, and review and test always run in a session that did not write the change.',
+            'The final merge stays with a human.',
         ],
     },
     {
