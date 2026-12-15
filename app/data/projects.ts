@@ -11,6 +11,8 @@ export interface Project {
     /** Award or recognition shown as a badge. */
     badge?: string;
     featured?: boolean;
+    /** Override the project card destination (defaults to /projects/<slug>). */
+    href?: string;
     /** Interactive walkthroughs embedded on the project page (files in /public). */
     explainers?: { title: string; src: string; caption: string }[];
 }
@@ -71,6 +73,7 @@ export const projects: Project[] = [
     {
         title: 'arnstack',
         slug: 'arnstack',
+        href: '/arnstack',
         summary:
             'Agent skills for shipping code: plan, build, review, test and open the pull request, with a human making the final merge.',
         github: 'https://github.com/ArnavBallinCode/arnstack',
