@@ -1,18 +1,38 @@
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-import { projects } from '../data/projects';
+import { projects, type Project } from '../data/projects';
 
 const featured = projects.filter((p) => p.featured);
 const others = projects.filter((p) => !p.featured);
+
+const ProjectLink = ({
+    project,
+    className,
+    children,
+}: {
+    project: Project;
+    className: string;
+    children: ReactNode;
+}) =>
+    project.href ? (
+        <a href={project.href} className={className}>
+            {children}
+        </a>
+    ) : (
+        <Link href={`/projects/${project.slug}`} className={className}>
+            {children}
+        </Link>
+    );
 
 const ProjectsSection = () => (
     <section id="projects" className="py-16">
         <h2 className="section-title">Selected projects</h2>
         <div className="grid gap-4 sm:grid-cols-2">
             {featured.map((project) => (
-                <Link
+                <ProjectLink
                     key={project.slug}
-                    href={`/projects/${project.slug}`}
+                    project={project}
                     className="group flex flex-col rounded-lg border border-border p-5 transition-colors hover:border-foreground/20 hover:bg-secondary/40"
                 >
                     <div className="flex items-start justify-between gap-3">
@@ -34,7 +54,7 @@ const ProjectsSection = () => (
                             </span>
                         ))}
                     </div>
-                </Link>
+                </ProjectLink>
             ))}
         </div>
 
@@ -44,8 +64,8 @@ const ProjectsSection = () => (
         <ul className="divide-y divide-border border-y border-border">
             {others.map((project) => (
                 <li key={project.slug}>
-                    <Link
-                        href={`/projects/${project.slug}`}
+                    <ProjectLink
+                        project={project}
                         className="group flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:gap-4"
                     >
                         <span className="font-mono text-xs text-muted-foreground sm:w-12 sm:shrink-0">
@@ -57,7 +77,7 @@ const ProjectsSection = () => (
                         <span className="min-w-0 text-sm text-muted-foreground sm:truncate">
                             {project.summary}
                         </span>
-                    </Link>
+                    </ProjectLink>
                 </li>
             ))}
         </ul>
