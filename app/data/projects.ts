@@ -73,7 +73,8 @@ export const projects: Project[] = [
     {
         title: 'arnstack',
         slug: 'arnstack',
-        href: '/arnstack',
+        href: 'https://fossasia.github.io/arnstack/',
+        link: 'https://fossasia.github.io/arnstack/',
         summary:
             'Agent skills for shipping code: plan, build, review, test and open the pull request, with a human making the final merge.',
         github: 'https://github.com/ArnavBallinCode/arnstack',
