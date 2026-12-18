@@ -16,7 +16,13 @@ const ProjectLink = ({
     children: ReactNode;
 }) =>
     project.href ? (
-        <a href={project.href} className={className}>
+        <a
+            href={project.href}
+            {...(project.href.startsWith('/')
+                ? {}
+                : { target: '_blank', rel: 'noopener noreferrer' })}
+            className={className}
+        >
             {children}
         </a>
     ) : (
