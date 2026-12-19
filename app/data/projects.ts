@@ -19,6 +19,37 @@ export interface Project {
 
 export const projects: Project[] = [
     {
+        title: 'Arnstack',
+        slug: 'arnstack',
+        href: 'https://fossasia.github.io/arnstack/',
+        summary:
+            'A software engineering system that helps coding agents decide when to work alone, split tasks across a team, or ask for an independent review.',
+        github: 'https://github.com/fossasia/arnstack',
+        link: 'https://fossasia.github.io/arnstack/',
+        period: 'Nov 2026 – Present',
+        badge: 'Nearly 1,500 stars',
+        featured: true,
+        tech: ['Node.js', 'JavaScript', 'CLI', 'Multi-agent orchestration'],
+        explainers: [
+            {
+                title: 'From requirements to pull request',
+                src: '/explainers/arnstack/brd-to-production.html',
+                caption:
+                    'How an orchestrator splits a requirements document into work, with independent review and test before the PR.',
+            },
+            {
+                title: 'How issues are triaged',
+                src: '/explainers/arnstack/issue-triage.html',
+                caption: 'From a problem report to a pull request, step by step.',
+            },
+        ],
+        description: [
+            'I created Arnstack at FOSSASIA to make the same engineering workflows available in Claude Code, Codex, Antigravity and T3 Code. A Node.js CLI installs 24 skills for tasks such as debugging, testing and reviewing pull requests.',
+            'A small bug stays in one session. For a feature that spans several issues, the orchestrator groups related changes, assigns independent tasks to agents and checks their results. Fresh sessions review and test the combined changes before a pull request is opened.',
+            'Arnstack keeps verified facts and lessons private to each repository so the next session can pick up where the last one left off. Developers can choose models by role and track token usage across the team.',
+        ],
+    },
+    {
         title: 'VoxBento',
         slug: 'voxbento',
         summary:
@@ -68,35 +99,6 @@ export const projects: Project[] = [
             'Built a fully offline, privacy-first enterprise RAG system: no external API calls, no cloud, no data leaving the network. Runner-up at HAL Aerothon ’26.',
             'Quantized local LLM inference via Llama.cpp, vector search with ChromaDB and orchestration with LangChain behind a FastAPI service.',
             'Multi-format document ingestion and department-scoped access control so teams only query their own documents.',
-        ],
-    },
-    {
-        title: 'arnstack',
-        slug: 'arnstack',
-        href: 'https://fossasia.github.io/arnstack/',
-        link: 'https://fossasia.github.io/arnstack/',
-        summary:
-            'Agent skills for shipping code: plan, build, review, test and open the pull request, with a human making the final merge.',
-        github: 'https://github.com/ArnavBallinCode/arnstack',
-        period: '2026 – Present',
-        tech: ['Agent skills', 'Claude Code', 'Codex', 'Node.js', 'GitHub Actions'],
-        explainers: [
-            {
-                title: 'From requirements to pull request',
-                src: '/explainers/arnstack/brd-to-production.html',
-                caption:
-                    'How an orchestrator splits a requirements document into work, with independent review and test before the PR.',
-            },
-            {
-                title: 'How issues are triaged',
-                src: '/explainers/arnstack/issue-triage.html',
-                caption: 'From a problem report to a pull request, step by step.',
-            },
-        ],
-        description: [
-            'Open-source pack of agent skills that installs into Codex, Claude Code and Antigravity: takeover, file-pr, babysit-pr, plan, improve, teach and more.',
-            'An orchestrator plans and verifies, sub-agents each own one item, and review and test always run in a session that did not write the change.',
-            'The final merge stays with a human.',
         ],
     },
     {
