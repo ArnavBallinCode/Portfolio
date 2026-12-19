@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowUpRight, Download, Mail } from 'lucide-react';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
@@ -27,15 +28,23 @@ const Hero = () => (
         </div>
 
         <h1 className="mt-10 max-w-xl text-xl font-semibold leading-snug tracking-tight sm:text-2xl">
-            I make things fast: live translation, drone ground control, and AI/ML. ⚡
+            I build tools for coding agents, real-time translation systems and ML applications.
         </h1>
 
         <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">
-            CS undergrad at IIIT Dharwad (minor in Quantum Computing, class of
-            2028). Google Summer of Code 2026 contributor and Eventyay
-            maintainer at FOSSASIA. Previously ML at IISc and Poonawalla
-            Fincorp, and I led our team to All India Rank 3 in ISRO&apos;s IROC
-            Grand Challenge.
+            I created{' '}
+            <Link href="/projects/arnstack" className="font-medium text-foreground underline underline-offset-4">
+                Arnstack
+            </Link>
+            , an open-source system that coordinates coding agents from issue
+            triage through testing and code review. At FOSSASIA, I also maintain
+            Eventyay and built VoxBento for Google Summer of Code 2026.
+        </p>
+        <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
+            I study computer science at IIIT Dharwad (class of 2028) with a
+            minor in quantum computing. I previously worked on ML at IISc and
+            Poonawalla Fincorp and led our team to third place nationally in
+            ISRO&apos;s IROC Grand Challenge.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center gap-2">

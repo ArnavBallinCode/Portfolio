@@ -325,7 +325,7 @@ export const education = {
 };
 
 export const skills = [
-    { group: 'Languages', items: ['Python', 'C/C++', 'TypeScript', 'SQL', 'Verilog'] },
+    { group: 'Languages', items: ['Python', 'C/C++', 'TypeScript', 'JavaScript', 'SQL', 'Verilog'] },
     {
         group: 'Systems & Backend',
         items: ['FastAPI', 'Django', 'Redis', 'PostgreSQL', 'WebRTC', 'WebSockets', 'Linux'],
@@ -333,6 +333,10 @@ export const skills = [
     {
         group: 'ML & AI',
         items: ['PyTorch', 'ONNX', 'TensorRT', 'LangChain', 'Llama.cpp', 'RAG', 'Computer vision'],
+    },
+    {
+        group: 'Developer Tools',
+        items: ['Node.js', 'CLI development', 'Multi-agent orchestration', 'Claude Code', 'Codex'],
     },
     {
         group: 'Infra & Tools',
