@@ -15,7 +15,7 @@ import { github } from './gsoc';
 
 export const stats = [
     { value: 'AIR 3', label: 'ISRO IROC', detail: 'Led our team through the autonomous UAV challenge.' },
-    { value: 'Open-source maintainer', label: 'FOSSASIA', detail: 'VoxBento & Eventyay.' },
+    { value: 'Open-source maintainer', label: 'FOSSASIA', detail: 'Arnstack, VoxBento & Eventyay.' },
     { value: 'ML in production', label: 'Poonawalla Fincorp', detail: 'Built an in-house alternative to a ~₹2 Cr/year vendor service.' },
     { value: '5 wins & podiums', label: 'National hackathons', detail: 'From offline AI to hardware and developer tools.' },
 ];
@@ -31,6 +31,18 @@ export interface Experience {
 }
 
 export const experience: Experience[] = [
+    {
+        org: 'FOSSASIA',
+        role: 'Creator & Maintainer, Arnstack',
+        period: 'Nov 2026 – Present',
+        location: 'Remote',
+        link: '/projects/arnstack',
+        points: [
+            'Built a system that coordinates coding agents across implementation, testing and independent code review.',
+            'Published Arnstack on npm with 24 reusable engineering skills and private, per-repository memory.',
+        ],
+        tech: ['Node.js', 'JavaScript', 'CLI'],
+    },
     {
         org: 'Google Summer of Code · FOSSASIA',
         role: 'GSoC Contributor, VoxBento',
@@ -313,7 +325,7 @@ export const education = {
 };
 
 export const skills = [
-    { group: 'Languages', items: ['Python', 'C/C++', 'TypeScript', 'SQL', 'Verilog'] },
+    { group: 'Languages', items: ['Python', 'C/C++', 'TypeScript', 'JavaScript', 'SQL', 'Verilog'] },
     {
         group: 'Systems & Backend',
         items: ['FastAPI', 'Django', 'Redis', 'PostgreSQL', 'WebRTC', 'WebSockets', 'Linux'],
@@ -321,6 +333,10 @@ export const skills = [
     {
         group: 'ML & AI',
         items: ['PyTorch', 'ONNX', 'TensorRT', 'LangChain', 'Llama.cpp', 'RAG', 'Computer vision'],
+    },
+    {
+        group: 'Developer Tools',
+        items: ['Node.js', 'CLI development', 'Multi-agent orchestration', 'Claude Code', 'Codex'],
     },
     {
         group: 'Infra & Tools',

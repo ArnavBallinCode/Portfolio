@@ -14,7 +14,7 @@ const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' });
 const TITLE =
     'Arnav Angarkar – Software Engineer, Distributed Systems & ML | GSoC 2026';
 const DESCRIPTION =
-    'Arnav Angarkar – CS undergrad at IIIT Dharwad building distributed real-time systems and production ML. Google Summer of Code 2026 @ FOSSASIA, Eventyay maintainer, ISRO IROC All India Rank 3, 4x national hackathon winner.';
+    'Arnav Angarkar builds developer tools, real-time systems and ML applications. Creator of Arnstack, Eventyay maintainer and Google Summer of Code 2026 contributor at FOSSASIA.';
 
 export const viewport: Viewport = {
     themeColor: [
@@ -185,6 +185,7 @@ export default function RootLayout({
                             ],
                             knowsAbout: [
                                 'Distributed Systems',
+                                'Multi-agent orchestration',
                                 'Real-time Systems',
                                 'ML Infrastructure',
                                 'Artificial Intelligence',
