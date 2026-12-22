@@ -6,7 +6,7 @@
         "dev": "next dev --turbopack",
         "build": "next build",
         "start": "npx serve out",
-        "lint": "next lint",
+        "lint": "eslint .",
         "svgr:icons": "svgr --title-prop --no-dimensions --typescript -d components/icons -- components/icons/svgs",
         "generate:github": "node scripts/generate-github-data.mjs"
     },
