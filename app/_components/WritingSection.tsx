@@ -39,7 +39,7 @@ const WritingSection = () => {
                 {displayPosts.map((post) => (
                     <li key={post.slug}>
                         <Link
-                            href={`/blog/${post.slug}`}
+                            href={`/blog/${encodeURIComponent(post.slug)}/`}
                             className="group flex flex-col gap-1 py-3.5 sm:flex-row sm:items-baseline sm:gap-4"
                         >
                             <span className="font-mono text-xs text-muted-foreground sm:w-28 sm:shrink-0">

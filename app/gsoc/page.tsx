@@ -174,7 +174,7 @@ export default function GsocOverview() {
                     {posts.map((post) => (
                         <li key={post.slug}>
                             <Link
-                                href={`/blog/${post.slug}`}
+                                href={`/blog/${encodeURIComponent(post.slug)}/`}
                                 className="group block py-4"
                             >
                                 <p className="font-mono text-xs text-muted-foreground">
