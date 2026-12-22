@@ -17,7 +17,7 @@ export const stats = [
     { value: 'AIR 3', label: 'ISRO IROC', detail: 'Led our team through the autonomous UAV challenge.' },
     { value: 'Open-source maintainer', label: 'FOSSASIA', detail: 'Arnstack, VoxBento & Eventyay.' },
     { value: 'ML in production', label: 'Poonawalla Fincorp', detail: 'Built an in-house alternative to a ~₹2 Cr/year vendor service.' },
-    { value: '5 wins & podiums', label: 'National hackathons', detail: 'From offline AI to hardware and developer tools.' },
+    { value: '6 wins & podiums', label: 'Hackathons', detail: 'From quantum computing and offline AI to hardware and developer tools.' },
 ];
 
 export interface Experience {
@@ -252,6 +252,12 @@ export const awards = [
         title: "1st Place, HACKMAZE '26",
         detail: 'Telemetry Power Governor RTL',
         year: '2026',
+    },
+    {
+        title: '3rd Place, Qollab x IonQ Hackathon 2026',
+        detail: 'Quantum Odyssey: The Locked Museum · IIIT Dharwad node',
+        year: '2026',
+        link: 'https://qollab.xyz/explore/hackathon-2026/iiit-dharwad',
     },
     {
         title: '4th Place, UIDAI BioChallenge (Face Match)',
