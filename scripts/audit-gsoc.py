@@ -11,22 +11,32 @@ OUT=ROOT/args.output; OUT.mkdir(parents=True,exist_ok=True)
 start=args.start
 end=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 def gh(*args):
+ last_error='GitHub request failed'
  for attempt in range(3):
-  result=subprocess.run(['gh','api',*args],capture_output=True,text=True)
-  if result.returncode==0:
-   data=json.loads(result.stdout)
-   if 'errors' not in data:return data
-  time.sleep(2)
- raise RuntimeError(result.stderr or result.stdout[:500])
+  try:
+   result=subprocess.run(['gh','api',*args],capture_output=True,text=True,timeout=60)
+   if result.returncode==0:
+    data=json.loads(result.stdout)
+    if 'errors' not in data:return data
+   last_error=result.stderr or result.stdout[:500]
+  except subprocess.TimeoutExpired:
+   last_error='GitHub CLI request timed out after 60 seconds'
+  except json.JSONDecodeError:
+   last_error='GitHub CLI returned invalid JSON'
+  if attempt<2:time.sleep(2)
+ raise RuntimeError(last_error)
 def search(q):
  from urllib.parse import urlencode
- items=[]
+ items={};expected=None
  for page in range(1,11):
   d=gh('search/issues?'+urlencode({'q':q,'per_page':100,'page':page,'sort':'created','order':'asc'}))
   if d.get('incomplete_results') or d['total_count']>1000:raise RuntimeError('Incomplete search: '+q)
-  items+=d['items']
-  if len(items)>=d['total_count']:break
- return items
+  if expected is None:expected=d['total_count']
+  if d['total_count']!=expected:raise RuntimeError('Search changed during pagination: '+q)
+  for item in d['items']:items[item['html_url']]=item
+  if len(items)==expected:return list(items.values())
+  if len(d['items'])<100:break
+ raise RuntimeError('Search results did not reconcile: '+q)
 prs=search('org:fossasia author:ArnavBallinCode is:pr')
 issues=search('org:fossasia author:ArnavBallinCode is:issue')
 (OUT/'authored-issues.json').write_text(json.dumps(issues,indent=2)+'\n')
