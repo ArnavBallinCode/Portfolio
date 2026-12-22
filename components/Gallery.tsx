@@ -43,9 +43,11 @@ const Gallery = ({ photos }: { photos: Photo[] }) => {
             <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
                 {photos.map((p, i) => (
                     <button
-                        key={p.file}
+                        key={`${p.place}/${p.file}`}
                         type="button"
                         onClick={() => open(i)}
+                        aria-haspopup="dialog"
+                        aria-label={`View photo: ${p.caption}`}
                         className="group overflow-hidden rounded-md text-left"
                     >
                         <Image
@@ -62,6 +64,7 @@ const Gallery = ({ photos }: { photos: Photo[] }) => {
 
             <dialog
                 ref={dialog}
+                aria-label="Photo viewer"
                 onClose={() => setIndex(null)}
                 onClick={(e) => e.target === dialog.current && dialog.current.close()}
                 className="m-auto max-h-[92vh] max-w-[92vw] bg-transparent p-0 outline-none backdrop:bg-black/85"
@@ -74,12 +77,13 @@ const Gallery = ({ photos }: { photos: Photo[] }) => {
                             alt={current.caption}
                             className="max-h-[84vh] max-w-[92vw] rounded-md object-contain"
                         />
-                        <figcaption className="mt-3 text-center text-sm text-white/80">
-                            {current.caption}
+                        <figcaption aria-live="polite" className="mt-3 text-center text-sm text-white/80">
+                            {current.caption} ({(index ?? 0) + 1} of {photos.length})
                         </figcaption>
                         <button
                             type="button"
-                            aria-label="Close"
+                            aria-label="Close photo viewer"
+                            autoFocus
                             onClick={() => dialog.current?.close()}
                             className="absolute right-2 top-2 rounded-full bg-black/60 p-1.5 text-white hover:bg-black/80"
                         >
