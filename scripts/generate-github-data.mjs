@@ -5,15 +5,22 @@ const envText = await readFile('.env', 'utf8').catch(() => '');
 const envToken = envText.match(/^\s*github_pat\s*=\s*['"]?([^'"\s]+)['"]?\s*$/m)?.[1];
 const token = process.env.GITHUB_TOKEN ?? process.env.github_pat ?? envToken;
 const headers = { Accept: 'application/vnd.github+json', ...(token ? { Authorization: `Bearer ${token}` } : {}) };
-const request = async (path) => { const response = await fetch(`https://api.github.com${path}`, { headers }); if (!response.ok) throw new Error(`${response.status} ${response.statusText}`); return response.json(); };
+const request = async (path) => { const response = await fetch(`https://api.github.com${path}`, { headers, signal: AbortSignal.timeout(20_000) }); if (!response.ok) throw new Error(`${response.status} ${response.statusText}`); return response.json(); };
 const searchAll = async (query) => {
-  const results = [];
+  const results = new Map();
+  let expected;
   for (let page = 1; page <= 10; page += 1) {
     const result = await request(`/search/issues?q=${encodeURIComponent(query)}&per_page=100&page=${page}&sort=updated&order=desc`);
-    results.push(...result.items);
+    if (result.incomplete_results || !Number.isInteger(result.total_count) || result.total_count > 1000) {
+      throw new Error('GitHub returned an incomplete or truncated search');
+    }
+    expected ??= result.total_count;
+    if (result.total_count !== expected) throw new Error('GitHub search changed during pagination');
+    for (const item of result.items) results.set(item.html_url, item);
+    if (results.size === expected) return [...results.values()];
     if (result.items.length < 100) break;
   }
-  return results;
+  throw new Error('Could not collect every unique GitHub search result');
 };
 const toItem = (item, kind) => ({ kind, title: item.title, repository: item.repository_url.replace('https://api.github.com/repos/', ''), number: item.number, url: item.html_url, state: item.state, merged: kind === 'pr' && Boolean(item.pull_request?.merged_at), createdAt: item.created_at, mergedAt: kind === 'pr' ? item.pull_request?.merged_at ?? null : null, labels: item.labels?.map(label => label.name) ?? [] });
 let pullRequests = [], issues = [], error = null;
