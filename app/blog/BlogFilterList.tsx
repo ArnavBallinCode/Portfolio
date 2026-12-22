@@ -91,7 +91,7 @@ export function BlogFilterList({ posts }: Props) {
             <ul className="mt-10 space-y-10">
                 {filteredPosts.map((post) => (
                     <li key={post.slug} className="group">
-                        <Link href={`/blog/${post.slug}`} className="block">
+                        <Link href={`/blog/${encodeURIComponent(post.slug)}/`} className="block">
                             <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
                                 <span>{formatDate(post.date)}</span>
                                 <span>·</span>
