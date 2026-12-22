@@ -19,17 +19,19 @@ summary={**audit,'yearFrom':year['from'],'yearAsOf':year['asOf'],'yearReviewSubm
 summary['journey']={'authoredPRs':len(prs),'mergedPRs':sum(bool(p['pull_request'].get('merged_at')) for p in prs),'issuesOpened':len(issues),'reviewSubmissions':year['reviewSubmissions'],'reviewedPRs':year['reviewedPRs'],'reviewRepositories':year['reviewRepositories']}
 (ROOT/'app/data/gsoc-report.json').write_text(json.dumps(summary,indent=2)+'\n')
 def safe(value):
- text=str(value or '')
- return "'"+text if text.startswith(('=','+','-','@')) else text
-with (PUBLIC/'authored-prs.csv').open('w') as f:
+ text='' if value is None else str(value)
+ # Spreadsheet readers can interpret formulas even after leading whitespace.
+ # Treat leading control characters and full-width formula markers as unsafe too.
+ return "'"+text if text.startswith(('\t','\r','\n')) or text.lstrip().startswith(('=','+','-','@','＝','＋','－','＠')) else text
+with (PUBLIC/'authored-prs.csv').open('w',encoding='utf-8',newline='') as f:
  w=csv.writer(f);w.writerow(['repository','number','title','opened','merged','status','opened_in_coding_window','url'])
  for p in prs:
   m=p['pull_request'].get('merged_at');w.writerow([safe(p['repository_url'].split('/')[-1]),p['number'],safe(p['title']),p['created_at'],m,'merged' if m else p['state'],audit['from']<=p['created_at']<=audit['asOf'],p['html_url']])
-with (PUBLIC/'reviews.csv').open('w') as f:
+with (PUBLIC/'reviews.csv').open('w',encoding='utf-8',newline='') as f:
  w=csv.writer(f);w.writerow(['repository','pull_request','review_state_at_audit','submitted_at','review_url'])
  for p in reviews:
   for v in p['reviews']:w.writerow([p['repository']['nameWithOwner'],p['number'],v['state'],v['submittedAt'],v['url']])
-with (PUBLIC/'year-reviews.csv').open('w') as f:
+with (PUBLIC/'year-reviews.csv').open('w',encoding='utf-8',newline='') as f:
  w=csv.writer(f);w.writerow(['repository','pull_request','review_state_at_audit','submitted_at','review_url'])
  for p in json.loads((SOURCE/'year-audit/reviews.json').read_text())['items']:
   for v in p['reviews']:w.writerow([p['repository']['nameWithOwner'],p['number'],v['state'],v['submittedAt'],v['url']])
