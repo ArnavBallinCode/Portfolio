@@ -22,19 +22,19 @@ async function copyText(text: string): Promise<boolean> {
         }
     }
 
+    const area = document.createElement('textarea');
     try {
-        const area = document.createElement('textarea');
         area.value = text;
         area.setAttribute('readonly', '');
         area.style.position = 'fixed';
         area.style.opacity = '0';
         document.body.appendChild(area);
         area.select();
-        const copied = document.execCommand('copy');
-        document.body.removeChild(area);
-        return copied;
+        return document.execCommand('copy');
     } catch {
         return false;
+    } finally {
+        area.remove();
     }
 }
 
@@ -46,6 +46,7 @@ export function PostBody({ html }: { html: string }) {
         const root = ref.current;
         if (!root) return;
 
+        const cleanups: Array<() => void> = [];
         for (const pre of root.querySelectorAll('pre')) {
             // Development StrictMode runs effects twice; skip blocks already enhanced.
             if (pre.parentElement?.dataset.copyBlock === 'true') continue;
@@ -66,10 +67,12 @@ export function PostBody({ html }: { html: string }) {
 
             let resetTimer: number | undefined;
 
-            button.addEventListener('click', async () => {
+            let disposed = false;
+            const onCopy = async () => {
                 const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
                 const copied = await copyText(code.replace(/\s+$/, ''));
 
+                if (disposed) return;
                 button.textContent = copied ? 'Copied' : 'Failed';
                 button.dataset.state = copied ? 'copied' : 'error';
 
@@ -78,8 +81,16 @@ export function PostBody({ html }: { html: string }) {
                     button.textContent = 'Copy';
                     delete button.dataset.state;
                 }, 1600);
+            };
+            button.addEventListener('click', onCopy);
+            cleanups.push(() => {
+                disposed = true;
+                button.removeEventListener('click', onCopy);
+                if (resetTimer !== undefined) window.clearTimeout(resetTimer);
+                if (wrapper.parentNode) wrapper.replaceWith(pre);
             });
         }
+        return () => cleanups.forEach((cleanup) => cleanup());
     }, [html]);
 
     return (
