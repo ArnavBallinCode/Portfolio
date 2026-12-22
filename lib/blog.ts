@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
-import { marked } from 'marked';
+import { createSafeMarkdown } from './safe-markdown';
 import { type Post, type PostMeta, formatDate } from './blog-types';
 
 export * from './blog-types';
@@ -27,7 +27,7 @@ function read(file: string): Post {
         prs: data.prs ?? [],
         originalUrl: data.originalUrl ?? data.original_url,
         readTime,
-        html: marked.parse(content, { async: false }),
+        html: createSafeMarkdown().parse(content, { async: false }),
     };
 }
 
