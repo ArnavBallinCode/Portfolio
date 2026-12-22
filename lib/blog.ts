@@ -21,7 +21,7 @@ function escapeHtml(value: string): string {
 function safeMarkdownUrl(href: string): string {
     const url = href.trim();
     // Do not allow javascript:, data:, or other executable URL schemes.
-    return /^(?:https?:\\/\\/|mailto:|\\/|#)/i.test(url) ? url : '#';
+    return new RegExp('^(?:https?://|mailto:|/|#)', 'i').test(url) ? url : '#';
 }
 
 function read(file: string): Post {
