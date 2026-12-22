@@ -46,6 +46,8 @@ export function BlogFilterList({ posts }: Props) {
             {/* Category Filter Pills */}
             <div className="mt-8 flex flex-wrap gap-2">
                 <button
+                    type="button"
+                    aria-pressed={activeFilter === 'all'}
                     onClick={() => setActiveFilter('all')}
                     className={`rounded-full px-3.5 py-1 text-xs font-medium transition-colors ${
                         activeFilter === 'all'
@@ -56,6 +58,8 @@ export function BlogFilterList({ posts }: Props) {
                     All ({posts.length})
                 </button>
                 <button
+                    type="button"
+                    aria-pressed={activeFilter === 'gsoc'}
                     onClick={() => setActiveFilter('gsoc')}
                     className={`rounded-full px-3.5 py-1 text-xs font-medium transition-colors ${
                         activeFilter === 'gsoc'
@@ -66,6 +70,8 @@ export function BlogFilterList({ posts }: Props) {
                     GSoC & Engineering ({gsocCount})
                 </button>
                 <button
+                    type="button"
+                    aria-pressed={activeFilter === 'personal'}
                     onClick={() => setActiveFilter('personal')}
                     className={`rounded-full px-3.5 py-1 text-xs font-medium transition-colors ${
                         activeFilter === 'personal'
@@ -76,6 +82,8 @@ export function BlogFilterList({ posts }: Props) {
                     Personal Essays ({personalCount})
                 </button>
                 <button
+                    type="button"
+                    aria-pressed={activeFilter === 'school'}
                     onClick={() => setActiveFilter('school')}
                     className={`rounded-full px-3.5 py-1 text-xs font-medium transition-colors ${
                         activeFilter === 'school'
@@ -87,6 +95,12 @@ export function BlogFilterList({ posts }: Props) {
                 </button>
             </div>
 
+            <p role="status" className="sr-only">
+                {filteredPosts.length} {filteredPosts.length === 1 ? 'post' : 'posts'} shown.
+            </p>
+            {filteredPosts.length === 0 && (
+                <p className="mt-10 text-sm text-muted-foreground">No posts in this category yet.</p>
+            )}
             {/* Posts List */}
             <ul className="mt-10 space-y-10">
                 {filteredPosts.map((post) => (
