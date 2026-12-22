@@ -154,7 +154,19 @@ const RecognitionSection = () => (
                         className="flex flex-col gap-0.5 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
                     >
                         <div>
-                            <span className="font-medium">{award.title}</span>
+                            {'link' in award && award.link ? (
+                                <a
+                                    href={award.link}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="font-medium transition-colors hover:text-primary"
+                                >
+                                    {award.title}
+                                    <ArrowUpRight className="ml-0.5 inline size-3.5 align-baseline" />
+                                </a>
+                            ) : (
+                                <span className="font-medium">{award.title}</span>
+                            )}
                             {award.detail && (
                                 <span className="text-sm text-muted-foreground">
                                     {' '}

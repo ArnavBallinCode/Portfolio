@@ -167,6 +167,21 @@ export const projects: Project[] = [
         ],
     },
     {
+        title: 'Quantum Odyssey: The Locked Museum',
+        slug: 'quantum-odyssey',
+        summary:
+            'Five-floor interactive museum game where every locked door opens only with a real quantum effect measured on IonQ simulators.',
+        link: 'https://qollab.xyz/explore/hackathon-2026/iiit-dharwad',
+        period: 'Oct 2026',
+        badge: '3rd · Qollab x IonQ 2026',
+        tech: ['Quantum Computing', 'IonQ Simulator', 'Quantum Circuits'],
+        description: [
+            'Won 3rd place (of 23 entered projects) at the IIIT Dharwad node of the Qollab x IonQ Hackathon 2026, built with Kanhaiya Mehta during the October 9–11 online build weekend.',
+            'Designed as a five-floor museum tower where every locked door requires a genuine quantum effect rather than a classical random-number substitute.',
+            'Each door compares the best classical strategy against measured quantum results run on IonQ’s simulator (packed 29-qubit circuit, 200 shots) — including Bennett’s teleportation door (0.6% classical vs. 86.3% quantum) and Young’s double-slit door with a toggleable which-path detector.',
+        ],
+    },
+    {
         title: 'CampusDabba',
         slug: 'campusdabba',
         summary:
