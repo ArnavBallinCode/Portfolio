@@ -10,7 +10,7 @@ Personal site: portfolio, blog, and my GSoC 2026 journey with FOSSASIA.
 - `Portfolio` deploys to Netlify from `main` using `netlify.toml`.
 - `ArnavBallinCode.github.io` deploys to GitHub Pages from `main` using `.github/workflows/deploy.yml`.
 - Keep `angarkar.tech` DNS pointing to Netlify during the transition. No Pages CNAME: both addresses stay independently accessible.
-- Push the same tested commit to both repositories; do not force-push or overwrite the separate GitHub profile repository.
+- The sync workflow fast-forwards the other repository automatically; never force-push.
 
 ## Editing content
 
@@ -40,8 +40,9 @@ running `pnpm build`:
 
 ```bash
 git push origin HEAD:main
-git push pages HEAD:main
 ```
+
+The sync workflow propagates the commit to the Pages repository. Check the workflow status if synchronization fails.
 
 The canonical URL remains `https://angarkar.tech` so existing résumé links
 and search metadata stay consistent. GitHub Pages refreshes contribution data
