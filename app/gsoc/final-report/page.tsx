@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { Marked } from 'marked';
+import { createSafeMarkdown } from '@/lib/safe-markdown';
 import { ArrowUpRight } from 'lucide-react';
 import ArchitectureDiagram from '@/components/ArchitectureDiagram';
 import report from '@/app/data/gsoc-report.json';
@@ -18,7 +18,7 @@ const number = (value: number) => value.toLocaleString('en-US');
 export default async function FinalReport() {
     const markdown = await readFile(path.join(process.cwd(), 'content/reports/gsoc-2026.md'), 'utf8');
     const sections = [...markdown.matchAll(/^## (.+)$/gm)].map((match) => ({ title: match[1], id: slug(match[1]) }));
-    const parser = new Marked({
+    const parser = createSafeMarkdown().use({
         renderer: {
             heading({ tokens, depth, text }) {
                 return `<h${depth} id="${slug(text)}">${this.parser.parseInline(tokens)}</h${depth}>`;
