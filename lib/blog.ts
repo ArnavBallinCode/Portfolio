@@ -8,6 +8,22 @@ export * from './blog-types';
 
 const BLOG_DIR = path.join(process.cwd(), 'content/blog');
 
+function escapeHtml(value: string): string {
+    return value.replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+    })[char]!);
+}
+
+function safeMarkdownUrl(href: string): string {
+    const url = href.trim();
+    // Do not allow javascript:, data:, or other executable URL schemes.
+    return /^(?:https?:\\/\\/|mailto:|\\/|#)/i.test(url) ? url : '#';
+}
+
 function read(file: string): Post {
     const slug = file.replace(/\.md$/, '');
     const { data, content } = matter(
@@ -26,7 +42,26 @@ function read(file: string): Post {
         prs: data.prs ?? [],
         originalUrl: data.originalUrl ?? data.original_url,
         readTime,
-        html: marked.parse(content, { async: false }),
+        html: marked.parse(content, {
+            async: false,
+            renderer: {
+                html({ text }) {
+                    // Marked does not sanitize raw HTML. Render source HTML as text.
+                    return escapeHtml(text);
+                },
+                link({ href, title, tokens }) {
+                    const label = this.parser.parseInline(tokens);
+                    const titleAttribute = title ? ` title="${escapeHtml(title)}"` : '';
+                    return `<a href="${escapeHtml(safeMarkdownUrl(href))}"${titleAttribute}>${label}</a>`;
+                },
+                image({ href, title, text }) {
+                    const titleAttribute = title ? ` title="${escapeHtml(title)}"` : '';
+                    const safeUrl = safeMarkdownUrl(href);
+                    if (safeUrl === '#') return escapeHtml(text);
+                    return `<img src="${escapeHtml(safeUrl)}" alt="${escapeHtml(text)}"${titleAttribute}>`;
+                },
+            },
+        }),
     };
 }
 
