@@ -34,8 +34,9 @@ function read(file: string): Post {
 /** All posts, newest first. Drop a .md file into content/blog to publish. */
 export function getPosts(): Post[] {
     return fs
-        .readdirSync(BLOG_DIR)
-        .filter((f) => SAFE_BLOG_FILENAME.test(f))
+        .readdirSync(BLOG_DIR, { withFileTypes: true })
+        .filter((entry) => entry.isFile() && SAFE_BLOG_FILENAME.test(entry.name))
+        .map((entry) => entry.name)
         .map(read)
         .sort((a, b) => b.date.localeCompare(a.date));
 }

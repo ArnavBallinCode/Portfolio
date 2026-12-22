@@ -34,6 +34,11 @@ export default async function BlogPost({ params }: Props) {
     const { slug } = await params;
     const post = getPost(slug);
     if (!post) notFound();
+    let originalUrl: string | undefined;
+    try {
+        const url = new URL(post.originalUrl ?? '');
+        if (url.protocol === 'https:' || url.protocol === 'http:') originalUrl = url.href;
+    } catch { /* Invalid external URL: omit the link. */ }
 
     return (
         <article className="mx-auto max-w-2xl px-6 py-16">
@@ -70,14 +75,14 @@ export default async function BlogPost({ params }: Props) {
                         {post.goal}
                     </p>
                 )}
-                {post.originalUrl && (
+                {originalUrl && (
                     <div className="mt-6 flex flex-col gap-2 rounded-lg border border-border/80 bg-secondary/40 p-3.5 text-sm sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-center gap-2 text-muted-foreground">
                             <span className="inline-block size-2 rounded-full bg-emerald-500" />
                             <span>Originally written during school days on Blogger</span>
                         </div>
                         <a
-                            href={post.originalUrl}
+                            href={originalUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
@@ -97,11 +102,11 @@ export default async function BlogPost({ params }: Props) {
                     .
                 </p>
             )}
-            {post.originalUrl && (
+            {originalUrl && (
                 <p className="mt-12 border-t border-border/60 pt-6 text-xs text-muted-foreground">
                     Archived from{' '}
                     <a
-                        href={post.originalUrl}
+                        href={originalUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="link"

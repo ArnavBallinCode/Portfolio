@@ -111,6 +111,7 @@ export default async function ProjectPage({ params }: Props) {
                                     src={e.src}
                                     title={e.title}
                                     loading="lazy"
+                                    referrerPolicy="no-referrer"
                                     sandbox="allow-scripts"
                                     className="h-[640px] w-full rounded-xl border border-border bg-background"
                                 />
