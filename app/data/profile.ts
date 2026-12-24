@@ -260,8 +260,9 @@ export const awards = [
         link: 'https://qollab.xyz/explore/hackathon-2026/iiit-dharwad',
     },
     {
-        title: '4th Place, UIDAI BioChallenge (Face Match)',
-        detail: '0.993 AUC, age-invariant face matching',
+        title: '4th Place, UIDAI Face Match Challenge',
+        detail: 'I built a system to match faces across ages 5–18 for the Biometric SDK Benchmarking Competition run by UIDAI and IIIT Hyderabad. It scored 0.993103 AUC, just 0.000194 behind the top entry.',
+        link: 'https://www.linkedin.com/posts/arnav-angarkar_uidai-aadhaar-biochallenge-activity-7497529926514962432-CN0l',
         year: '2026',
     },
     {
